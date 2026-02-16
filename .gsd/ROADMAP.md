@@ -35,10 +35,11 @@ Build a private YouTube wrapper app for a 3-year-old, from zero to sideloaded on
 2. Express server runs on PORT 3000 and `GET /health` returns `{ status: 'ok' }`
 3. Supabase client can query the database without errors
 4. NativeWind className styling works on a test component
-**Plans**: 0 plans
+**Plans**: 2 plans
 
 Plans:
-- [ ] TBD — created by /plan-phase.md
+- [ ] 01-01-PLAN.md — Scaffold Expo project with expo-router + NativeWind v4, create tab navigator shell and services config
+- [ ] 01-02-PLAN.md — Scaffold Express server with Supabase client, CORS, health endpoint, and route stubs
 
 ### Phase 2: Database & API
 
