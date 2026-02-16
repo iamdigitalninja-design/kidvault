@@ -11,7 +11,7 @@ Build a private YouTube wrapper app for a 3-year-old, from zero to sideloaded on
 - Integer phases (1, 2, 3): Planned milestone work
 - Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
 
-- [ ] **Phase 1: Foundation** - Scaffold Expo + Express projects, configure NativeWind, connect Supabase
+- [x] **Phase 1: Foundation** - Scaffold Expo + Express projects, configure NativeWind, connect Supabase
 - [ ] **Phase 2: Database & API** - Create Supabase tables, build all Express API endpoints
 - [ ] **Phase 3: Telegram Bot** - Grammy bot with core commands (add/block/import/search/stats)
 - [ ] **Phase 4: App Shell & Feed** - Tab navigator, home feed screen, VideoCard component, Zustand stores
@@ -38,8 +38,8 @@ Build a private YouTube wrapper app for a 3-year-old, from zero to sideloaded on
 **Plans**: 2 plans
 
 Plans:
-- [ ] 01-01-PLAN.md — Scaffold Expo project with expo-router + NativeWind v4, create tab navigator shell and services config
-- [ ] 01-02-PLAN.md — Scaffold Express server with Supabase client, CORS, health endpoint, and route stubs
+- [x] 01-01-PLAN.md — Scaffold Expo project with expo-router + NativeWind v4, create tab navigator shell and services config
+- [x] 01-02-PLAN.md — Scaffold Express server with Supabase client, CORS, health endpoint, and route stubs
 
 ### Phase 2: Database & API
 
