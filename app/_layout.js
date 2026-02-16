@@ -5,6 +5,8 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import EyeCareOverlay from '../components/EyeCareOverlay';
 import BreakReminder from '../components/BreakReminder';
+import BudgetExhausted from '../components/BudgetExhausted';
+import ScheduleLock from '../components/ScheduleLock';
 import { useTimerStore } from '../stores/timerStore';
 import { useAppStore } from '../stores/appStore';
 
@@ -14,7 +16,12 @@ export default function RootLayout() {
   const startSession = useTimerStore((s) => s.startSession);
   const tick = useTimerStore((s) => s.tick);
   const handleAppStateChange = useTimerStore((s) => s.handleAppStateChange);
+  const updateSettings = useTimerStore((s) => s.updateSettings);
+  const isBudgetExhausted = useTimerStore((s) => s.isBudgetExhausted);
+  const isOutsideSchedule = useTimerStore((s) => s.isOutsideSchedule);
+  const scheduleWindows = useTimerStore((s) => s.scheduleWindows);
   const fetchSettings = useAppStore((s) => s.fetchSettings);
+  const settings = useAppStore((s) => s.settings);
   const pollRemote = useAppStore((s) => s.pollRemote);
 
   useEffect(() => {
@@ -37,6 +44,48 @@ export default function RootLayout() {
       subscription?.remove();
     };
   }, []);
+
+  // Sync settings into timer store when they load
+  useEffect(() => {
+    if (settings) {
+      updateSettings(settings);
+    }
+  }, [settings]);
+
+  // Find the next schedule window for ScheduleLock display
+  const getNextWindow = () => {
+    if (!scheduleWindows || scheduleWindows.length === 0) return null;
+    const now = new Date();
+    const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+    for (const w of scheduleWindows) {
+      const [startH, startM] = w.start.split(':').map(Number);
+      const startMin = startH * 60 + startM;
+      if (startMin > currentMinutes) return w.start;
+    }
+    // If past all windows, next is tomorrow's first window
+    return scheduleWindows[0]?.start || null;
+  };
+
+  // Budget exhausted — full lock screen
+  if (isBudgetExhausted) {
+    return (
+      <View className="flex-1">
+        <StatusBar style="dark" backgroundColor="#FFFFFF" />
+        <BudgetExhausted />
+      </View>
+    );
+  }
+
+  // Outside schedule — lock screen
+  if (isOutsideSchedule) {
+    return (
+      <View className="flex-1">
+        <StatusBar style="dark" backgroundColor="#FFFFFF" />
+        <ScheduleLock nextTime={getNextWindow()} />
+      </View>
+    );
+  }
 
   return (
     <View className="flex-1">

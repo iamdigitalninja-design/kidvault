@@ -7,10 +7,14 @@ export const useTimerStore = create((set, get) => ({
   totalSessionMinutes: 0,
   dailyTotalMinutes: 0,
   dailyDate: null,
+  dailyBudget: 120,
   eyeCareState: 'NORMAL', // NORMAL, DIMMING_LIGHT, DIMMING_MODERATE, DIMMING_HEAVY, GRAYSCALE, BUDGET_EXHAUSTED, OUTSIDE_SCHEDULE
   overlayOpacity: 0,
   showBreakReminder: false,
   lastBreakTime: null,
+  scheduleWindows: [],
+  isOutsideSchedule: false,
+  isBudgetExhausted: false,
 
   // Initialize session timer
   startSession: async () => {
@@ -37,11 +41,47 @@ export const useTimerStore = create((set, get) => ({
 
   // Called every second by the timer interval
   tick: () => {
-    const { sessionStartTime, dailyTotalMinutes, dailyDate } = get();
+    const { sessionStartTime, dailyTotalMinutes, dailyBudget, scheduleWindows } = get();
     if (!sessionStartTime) return;
 
     const sessionMinutes = (Date.now() - sessionStartTime) / 60000;
     const totalMinutes = dailyTotalMinutes + sessionMinutes;
+
+    // Check if daily budget is exhausted
+    if (totalMinutes >= dailyBudget) {
+      set({
+        totalSessionMinutes: sessionMinutes,
+        eyeCareState: 'BUDGET_EXHAUSTED',
+        overlayOpacity: 0,
+        isBudgetExhausted: true,
+      });
+      return;
+    }
+
+    // Check schedule windows
+    if (scheduleWindows.length > 0) {
+      const now = new Date();
+      const currentMinutes = now.getHours() * 60 + now.getMinutes();
+      const inWindow = scheduleWindows.some((w) => {
+        const [startH, startM] = w.start.split(':').map(Number);
+        const [endH, endM] = w.end.split(':').map(Number);
+        const startMin = startH * 60 + startM;
+        const endMin = endH * 60 + endM;
+        return currentMinutes >= startMin && currentMinutes < endMin;
+      });
+
+      if (!inWindow) {
+        set({
+          totalSessionMinutes: sessionMinutes,
+          eyeCareState: 'OUTSIDE_SCHEDULE',
+          overlayOpacity: 0,
+          isOutsideSchedule: true,
+        });
+        return;
+      } else {
+        set({ isOutsideSchedule: false });
+      }
+    }
 
     // Calculate eye care state
     let eyeCareState = 'NORMAL';
@@ -63,6 +103,7 @@ export const useTimerStore = create((set, get) => ({
 
     set({
       totalSessionMinutes: sessionMinutes,
+      isBudgetExhausted: false,
       eyeCareState,
       overlayOpacity,
     });
@@ -84,6 +125,17 @@ export const useTimerStore = create((set, get) => ({
       totalSessionMinutes: 0,
       eyeCareState: 'NORMAL',
       overlayOpacity: 0,
+      isBudgetExhausted: false,
+      isOutsideSchedule: false,
+    });
+  },
+
+  // Update settings from appStore
+  updateSettings: (settings) => {
+    if (!settings) return;
+    set({
+      dailyBudget: settings.daily_time_budget || 120,
+      scheduleWindows: settings.schedule_windows || [],
     });
   },
 

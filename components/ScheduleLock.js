@@ -1,7 +1,7 @@
 import { View, Text } from 'react-native';
 
-export default function ScheduleLock({ nextWindow }) {
-  const timeStr = nextWindow?.start || 'later';
+export default function ScheduleLock({ nextTime, nextWindow }) {
+  const timeStr = nextTime || nextWindow?.start || 'later';
 
   return (
     <View className="flex-1 bg-indigo-950 items-center justify-center px-8">
