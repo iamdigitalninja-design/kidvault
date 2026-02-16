@@ -1,7 +1,7 @@
 // App-wide constants and configuration
 // This is the ONLY config the app needs — everything else comes from the server
 
-export const API_BASE_URL = 'https://kidvault-server.up.railway.app';
+export const API_BASE_URL = 'https://kidvault-production.up.railway.app';
 
 // YouTube exact color scheme
 export const COLORS = {

@@ -1,0 +1,9 @@
+.env
+node_modules/
+__tests__/
+__mocks__/
+services/__mocks__/
+*.test.js
+.gitignore
+.env.example
+schema.sql
