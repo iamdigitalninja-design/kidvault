@@ -8,7 +8,12 @@ const searchRoutes = require('./routes/search');
 const videoRoutes = require('./routes/video');
 const settingsRoutes = require('./routes/settings');
 const remoteRoutes = require('./routes/remote');
-const { getWebhookHandler, startPolling } = require('./bot');
+const { getWebhookHandler, startPolling, bot } = require('./bot');
+
+// Cron jobs
+const { scheduleDiscovery } = require('./jobs/discovery');
+const { scheduleHealthcheck } = require('./jobs/healthcheck');
+const { scheduleAnalytics } = require('./jobs/analytics');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -52,5 +57,10 @@ if (require.main === module) {
     if (!webhookUrl || webhookUrl === 'placeholder') {
       startPolling().catch(err => console.error('Bot polling error:', err));
     }
+
+    // Schedule cron jobs
+    scheduleDiscovery(bot);
+    scheduleHealthcheck(bot);
+    scheduleAnalytics(bot);
   });
 }
