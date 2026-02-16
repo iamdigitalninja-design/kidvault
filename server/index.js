@@ -56,8 +56,11 @@ app.use('/video', videoRoutes);
 app.use('/settings', settingsRoutes);
 app.use('/remote', remoteRoutes);
 
-// Telegram bot webhook endpoint
-app.post('/bot/webhook', getWebhookHandler());
+// Telegram bot webhook endpoint (only if webhook URL is configured)
+const webhookUrl = process.env.TELEGRAM_WEBHOOK_URL;
+if (webhookUrl && webhookUrl !== 'placeholder') {
+  app.post('/bot/webhook', getWebhookHandler());
+}
 
 // Export app for testing (supertest), start server only when run directly
 module.exports = app;
@@ -66,8 +69,7 @@ if (require.main === module) {
   app.listen(PORT, () => {
     console.log(`KidVault server running on port ${PORT}`);
 
-    // Start bot in polling mode for development (webhook for production)
-    const webhookUrl = process.env.TELEGRAM_WEBHOOK_URL;
+    // Start bot in polling mode for development, webhook for production
     if (!webhookUrl || webhookUrl === 'placeholder') {
       startPolling().catch(err => console.error('Bot polling error:', err));
     }
