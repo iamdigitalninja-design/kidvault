@@ -2,6 +2,7 @@ import { View, Text, Pressable, Dimensions, ScrollView } from 'react-native';
 import { useCallback, useState, useRef, useEffect } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import YoutubePlayer from 'react-native-youtube-iframe';
+import { Image } from 'expo-image';
 import { usePlayerStore } from '../../stores/playerStore';
 import { useFeedStore } from '../../stores/feedStore';
 
@@ -140,7 +141,12 @@ export default function PlayerScreen() {
               className="flex-row"
             >
               <View className="w-40 h-[90px] rounded-lg bg-gray-200 mr-3 overflow-hidden">
-                {/* Thumbnail would go here via expo-image */}
+                <Image
+                  source={{ uri: nextVideo.custom_thumb || nextVideo.thumbnail_url }}
+                  className="w-full h-full"
+                  contentFit="cover"
+                  cachePolicy="disk"
+                />
               </View>
               <View className="flex-1">
                 <Text className="text-xs font-semibold text-[#0F0F0F]" numberOfLines={2}>

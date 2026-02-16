@@ -1,7 +1,7 @@
 import '../global.css';
 import { useEffect, useRef } from 'react';
 import { View, AppState } from 'react-native';
-import { Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import EyeCareOverlay from '../components/EyeCareOverlay';
 import BreakReminder from '../components/BreakReminder';
@@ -11,6 +11,7 @@ import { useTimerStore } from '../stores/timerStore';
 import { useAppStore } from '../stores/appStore';
 
 export default function RootLayout() {
+  const router = useRouter();
   const timerRef = useRef(null);
   const pollRef = useRef(null);
   const startSession = useTimerStore((s) => s.startSession);
@@ -23,6 +24,8 @@ export default function RootLayout() {
   const fetchSettings = useAppStore((s) => s.fetchSettings);
   const settings = useAppStore((s) => s.settings);
   const pollRemote = useAppStore((s) => s.pollRemote);
+  const nowPlaying = useAppStore((s) => s.nowPlaying);
+  const clearNowPlaying = useAppStore((s) => s.clearNowPlaying);
 
   useEffect(() => {
     // Initialize session timer and settings
@@ -51,6 +54,14 @@ export default function RootLayout() {
       updateSettings(settings);
     }
   }, [settings]);
+
+  // Navigate to video when parent sends /play via Telegram
+  useEffect(() => {
+    if (nowPlaying) {
+      router.push(`/player/${nowPlaying}`);
+      clearNowPlaying();
+    }
+  }, [nowPlaying]);
 
   // Find the next schedule window for ScheduleLock display
   const getNextWindow = () => {

@@ -1,11 +1,14 @@
 import { View, Text, TextInput, Pressable, Modal } from 'react-native';
 import { useState } from 'react';
+import { useAppStore } from '../stores/appStore';
 
 export default function PinGate({ visible, onSuccess, onCancel }) {
   const [pin, setPin] = useState('');
   const [error, setError] = useState(false);
+  const settings = useAppStore((s) => s.settings);
 
-  const correctPin = '1234'; // Default, will be fetched from settings
+  // Read PIN from settings (fetched from server), fallback to '1234'
+  const correctPin = String(settings?.parent_pin ?? '1234').replace(/"/g, '')
 
   const handleSubmit = () => {
     if (pin === correctPin) {

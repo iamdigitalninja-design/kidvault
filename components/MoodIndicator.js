@@ -1,9 +1,10 @@
 import { View, Text } from 'react-native';
 
 const MOODS = {
-  normal: { emoji: '🎉', label: 'Fun' },
+  normal: { emoji: '🎵', label: 'Normal' },
   calm: { emoji: '😌', label: 'Calm' },
   learn: { emoji: '📚', label: 'Learn' },
+  fun: { emoji: '🎮', label: 'Fun' },
 };
 
 export default function MoodIndicator({ mood }) {
