@@ -36,7 +36,11 @@ app.use('/video', videoRoutes);
 app.use('/settings', settingsRoutes);
 app.use('/remote', remoteRoutes);
 
-// Start server
-app.listen(PORT, () => {
-  console.log(`KidVault server running on port ${PORT}`);
-});
+// Export app for testing (supertest), start server only when run directly
+module.exports = app;
+
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`KidVault server running on port ${PORT}`);
+  });
+}
