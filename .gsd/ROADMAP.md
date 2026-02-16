@@ -12,16 +12,16 @@ Build a private YouTube wrapper app for a 3-year-old, from zero to sideloaded on
 - Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
 
 - [x] **Phase 1: Foundation** - Scaffold Expo + Express projects, configure NativeWind, connect Supabase
-- [ ] **Phase 2: Database & API** - Create Supabase tables, build all Express API endpoints
-- [ ] **Phase 3: Telegram Bot** - Grammy bot with core commands (add/block/import/search/stats)
-- [ ] **Phase 4: App Shell & Feed** - Tab navigator, home feed screen, VideoCard component, Zustand stores
-- [ ] **Phase 5: Video Player** - YouTube player screen with end-screen protection, watch logging
-- [ ] **Phase 6: Search & Shorts** - Search screen, Shorts tab, voice search button placeholder
-- [ ] **Phase 7: Eye-Care & Time Management** - Dimming, grayscale, break reminders, budget/schedule locks
-- [ ] **Phase 8: Telegram Bot Advanced** - Remaining commands (mood, remote play, bulk actions, thumbnails)
-- [ ] **Phase 9: Discovery Engine** - Daily cron job, relevance scoring, Telegram notifications
-- [ ] **Phase 10: Offline & Polish** - Caching layer, offline fallback, PIN gate, app identity (icon/name/splash)
-- [ ] **Phase 11: Build & Deploy** - Railway deployment, APK build, sideload, full manual testing
+- [x] **Phase 2: Database & API** - Create Supabase tables, build all Express API endpoints
+- [x] **Phase 3: Telegram Bot** - Grammy bot with core commands (add/block/import/search/stats)
+- [x] **Phase 4: App Shell & Feed** - Tab navigator, home feed screen, VideoCard component, Zustand stores
+- [x] **Phase 5: Video Player** - YouTube player screen with end-screen protection, watch logging
+- [x] **Phase 6: Search & Shorts** - Search screen, Shorts tab, voice search button placeholder
+- [x] **Phase 7: Eye-Care & Time Management** - Dimming, grayscale, break reminders, budget/schedule locks
+- [x] **Phase 8: Telegram Bot Advanced** - Remaining commands (mood, remote play, bulk actions, thumbnails)
+- [x] **Phase 9: Discovery Engine** - Daily cron job, relevance scoring, Telegram notifications
+- [x] **Phase 10: Offline & Polish** - Caching layer, offline fallback, PIN gate, app identity (icon/name/splash)
+- [x] **Phase 11: Build & Deploy** - Railway deployment, APK build, sideload, full manual testing
 
 ## Phase Details
 

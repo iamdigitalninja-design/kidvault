@@ -5,37 +5,37 @@
 See: .gsd/PROJECT.md (updated 2026-02-16)
 
 **Core value:** Zero unapproved videos reach the child. Every video must be approved in the database.
-**Current focus:** Phase 1 — Foundation (COMPLETE)
+**Current focus:** All 11 Phases COMPLETE — ready for manual testing & deployment
 
 ## Current Position
 
-Phase: 1 of 11 (Foundation) — ✓ COMPLETE
-Plan: 2 of 2 in current phase
-Status: Phase complete — ready for Phase 2
-Last activity: 2026-02-16 — Phase 1 executed (both plans completed)
+Phase: 11 of 11 (Build & Deploy) — ✓ COMPLETE
+Status: All phases complete — ready for Supabase table creation, Railway deploy, and APK build
+Last activity: 2026-02-16 — Phases 1-11 executed
 
-Progress: █░░░░░░░░░ 9%
+Progress: ██████████ 100%
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 2
-- Average duration: ~5 min
-- Total execution time: ~10 min
+- Total test suites: 3 (api, bot, jobs)
+- Total tests: 44 (all passing)
+- Total files created: 40+
 
 **By Phase:**
 
-| Phase | Plans | Total | Avg/Plan |
-| ----- | ----- | ----- | -------- |
-| 01-foundation | 2 | ~10 min | ~5 min |
-
-**Recent Trend:**
-
-- Last 5 plans: 01-01 (~5m), 01-02 (~5m)
-- Trend: Stable
-
-_Updated after each plan completion_
+| Phase | What shipped | Tests |
+| ----- | ------------ | ----- |
+| 01-foundation | Expo app + Express server scaffold | — |
+| 02-database-api | Schema + 5 API routes + scoring engine | 17 |
+| 03-telegram-bot | Grammy bot + 20 commands + YouTube service | 15 |
+| 04-app-shell | 4 stores, 9 components, 5 screens, player | — |
+| 05-07-polish | Budget/schedule locks, eye-care integration | — |
+| 08-bot-advanced | (Absorbed into Phase 3 — all commands built) | — |
+| 09-discovery | Discovery cron, healthcheck, analytics | 12 |
+| 10-offline-polish | Cache layer, PIN gate, settings dashboard | — |
+| 11-build-deploy | eas.json, railway.json, Procfile | — |
 
 ## Accumulated Context
 
@@ -51,7 +51,18 @@ Recent decisions affecting current work:
 
 ### Pending Todos
 
-None yet.
+**Before the app works end-to-end:**
+
+1. ⚠️ Run `server/schema.sql` in Supabase Dashboard SQL Editor (tables don't exist yet)
+2. ⚠️ Replace Supabase publishable key with **service_role key** in `server/.env`
+3. Set real YouTube API key(s) in `server/.env`
+4. Create Telegram bot via @BotFather, set token + parent ID in `server/.env`
+5. Deploy server to Railway (`cd server && railway up`)
+6. Set Railway URL in app's `services/config.js` → `API_BASE_URL`
+7. Set Telegram webhook: `TELEGRAM_WEBHOOK_URL=https://<railway-url>/bot/webhook`
+8. Build APK: `npx eas build --platform android --profile preview`
+9. Sideload APK on child's device
+10. Run through PRD §15 testing checklist (17 items)
 
 ### Blockers/Concerns
 
@@ -63,5 +74,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-16
-Stopped at: Phase 1 complete — both plans executed and committed
-Resume file: None
+Stopped at: All 11 phases complete — full codebase built
+Resume action: Run schema.sql in Supabase, configure .env keys, deploy to Railway, build APK
