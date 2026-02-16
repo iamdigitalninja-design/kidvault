@@ -12,12 +12,8 @@ export default function ShortsScreen() {
 
   const fetchShorts = async () => {
     try {
-      const { data } = await api.get('/feed', { params: { limit: 20, mood: 'normal' } });
-      // Filter for short videos only (is_short flag or duration < 60s)
-      const shortVideos = (data.videos || []).filter(
-        (v) => v.is_short || (v.duration && v.duration < 60)
-      );
-      setShorts(shortVideos);
+      const { data } = await api.get('/feed', { params: { limit: 20, mood: 'normal', type: 'shorts' } });
+      setShorts(data.videos || []);
     } catch (error) {
       console.error('Shorts fetch failed:', error.message);
     } finally {

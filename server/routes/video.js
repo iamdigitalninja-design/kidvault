@@ -11,6 +11,7 @@ router.get('/:youtube_id', async (req, res) => {
       .from('videos')
       .select('*')
       .eq('youtube_id', youtube_id)
+      .eq('status', 'approved')
       .single();
 
     if (error || !data) {

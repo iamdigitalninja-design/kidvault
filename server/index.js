@@ -25,10 +25,24 @@ app.use(express.json());
 // Health check
 app.get('/health', async (req, res) => {
   try {
+    const supabase = require('./services/supabase');
+
+    const { count: approved } = await supabase
+      .from('videos')
+      .select('*', { count: 'exact', head: true })
+      .eq('status', 'approved');
+
+    const { count: pending } = await supabase
+      .from('videos')
+      .select('*', { count: 'exact', head: true })
+      .eq('status', 'pending');
+
     res.json({
       status: 'ok',
       uptime: process.uptime(),
       timestamp: new Date().toISOString(),
+      videos_approved: approved || 0,
+      videos_pending: pending || 0,
     });
   } catch (error) {
     res.status(500).json({ status: 'error', message: error.message });

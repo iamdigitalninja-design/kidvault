@@ -8,6 +8,9 @@ export const useTimerStore = create((set, get) => ({
   dailyTotalMinutes: 0,
   dailyDate: null,
   dailyBudget: 120,
+  dimmingStartMin: 30,
+  grayscaleStartMin: 60,
+  breakIntervalMin: 20,
   eyeCareState: 'NORMAL', // NORMAL, DIMMING_LIGHT, DIMMING_MODERATE, DIMMING_HEAVY, GRAYSCALE, BUDGET_EXHAUSTED, OUTSIDE_SCHEDULE
   overlayOpacity: 0,
   showBreakReminder: false,
@@ -41,7 +44,7 @@ export const useTimerStore = create((set, get) => ({
 
   // Called every second by the timer interval
   tick: () => {
-    const { sessionStartTime, dailyTotalMinutes, dailyBudget, scheduleWindows } = get();
+    const { sessionStartTime, dailyTotalMinutes, dailyBudget, scheduleWindows, dimmingStartMin, grayscaleStartMin, breakIntervalMin } = get();
     if (!sessionStartTime) return;
 
     const sessionMinutes = (Date.now() - sessionStartTime) / 60000;
@@ -83,22 +86,28 @@ export const useTimerStore = create((set, get) => ({
       }
     }
 
-    // Calculate eye care state
+    // Calculate eye care state using configurable thresholds
+    // Dimming phases span from dimmingStartMin to grayscaleStartMin in 3 equal segments
+    const dimmingRange = grayscaleStartMin - dimmingStartMin;
+    const phaseLength = dimmingRange / 3;
+    const heavyStart = dimmingStartMin + phaseLength * 2;
+    const moderateStart = dimmingStartMin + phaseLength;
+
     let eyeCareState = 'NORMAL';
     let overlayOpacity = 0;
 
-    if (sessionMinutes >= 60) {
+    if (sessionMinutes >= grayscaleStartMin) {
       eyeCareState = 'GRAYSCALE';
       overlayOpacity = 0.5;
-    } else if (sessionMinutes >= 50) {
+    } else if (sessionMinutes >= heavyStart) {
       eyeCareState = 'DIMMING_HEAVY';
-      overlayOpacity = 0.35 + ((sessionMinutes - 50) / 10) * 0.15;
-    } else if (sessionMinutes >= 40) {
+      overlayOpacity = 0.35 + ((sessionMinutes - heavyStart) / phaseLength) * 0.15;
+    } else if (sessionMinutes >= moderateStart) {
       eyeCareState = 'DIMMING_MODERATE';
-      overlayOpacity = 0.15 + ((sessionMinutes - 40) / 10) * 0.2;
-    } else if (sessionMinutes >= 30) {
+      overlayOpacity = 0.15 + ((sessionMinutes - moderateStart) / phaseLength) * 0.2;
+    } else if (sessionMinutes >= dimmingStartMin) {
       eyeCareState = 'DIMMING_LIGHT';
-      overlayOpacity = ((sessionMinutes - 30) / 10) * 0.15;
+      overlayOpacity = ((sessionMinutes - dimmingStartMin) / phaseLength) * 0.15;
     }
 
     set({
@@ -108,10 +117,9 @@ export const useTimerStore = create((set, get) => ({
       overlayOpacity,
     });
 
-    // Break reminder every 20 minutes
+    // Break reminder every N minutes
     const { lastBreakTime } = get();
-    const breakInterval = 20;
-    if (sessionMinutes > 0 && sessionMinutes % breakInterval < 0.02 && (!lastBreakTime || Date.now() - lastBreakTime > 60000)) {
+    if (sessionMinutes > 0 && sessionMinutes % breakIntervalMin < 0.02 && (!lastBreakTime || Date.now() - lastBreakTime > 60000)) {
       set({ showBreakReminder: true, lastBreakTime: Date.now() });
     }
   },
@@ -136,6 +144,9 @@ export const useTimerStore = create((set, get) => ({
     set({
       dailyBudget: settings.daily_time_budget || 120,
       scheduleWindows: settings.schedule_windows || [],
+      dimmingStartMin: settings.dimming_start_min || 30,
+      grayscaleStartMin: settings.grayscale_start_min || 60,
+      breakIntervalMin: settings.break_interval_min || 20,
     });
   },
 
@@ -167,8 +178,10 @@ export const useTimerStore = create((set, get) => ({
             // Reset dimming if gone 10+ minutes, but keep daily budget
             get().resetTimer();
           } else {
-            // Resume from where we left off
-            set({ sessionStartTime: Date.now() });
+            // Resume — adjust sessionStartTime to preserve accumulated minutes
+            const { totalSessionMinutes } = get();
+            const adjustedStart = Date.now() - totalSessionMinutes * 60000;
+            set({ sessionStartTime: adjustedStart });
           }
         }
       });

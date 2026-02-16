@@ -96,14 +96,14 @@ export default function ProfileScreen() {
           <View className="flex-row justify-between mb-2">
             <Text className="text-sm text-[#606060]">Today's usage</Text>
             <Text className="text-sm font-semibold text-[#0F0F0F]">
-              {formatTime(dailyTotalMinutes)} / {formatTime(dailyBudget)}
+              {formatTime(dailyTotalMinutes + totalSessionMinutes)} / {formatTime(dailyBudget)}
             </Text>
           </View>
 
           <View className="bg-gray-200 rounded-full h-2 mb-3">
             <View
               className="bg-[#FF0000] rounded-full h-2"
-              style={{ width: `${Math.min((dailyTotalMinutes / dailyBudget) * 100, 100)}%` }}
+              style={{ width: `${Math.min(((dailyTotalMinutes + totalSessionMinutes) / dailyBudget) * 100, 100)}%` }}
             />
           </View>
 

@@ -446,10 +446,9 @@ function registerCommands(bot) {
   for (const mood of ['calm', 'learn', 'fun']) {
     bot.command(mood, async (ctx) => {
       try {
-        const moodValue = mood === 'fun' ? 'normal' : mood;
         await supabase
           .from('settings')
-          .upsert({ key: 'current_mood', value: moodValue, updated_at: new Date().toISOString() });
+          .upsert({ key: 'current_mood', value: mood, updated_at: new Date().toISOString() });
 
         const emojis = { calm: '😌', learn: '📚', fun: '🎉' };
         await ctx.reply(`${emojis[mood]} Mood switched to *${mood}*! Feed will update on next refresh.`, { parse_mode: 'Markdown' });
@@ -463,7 +462,11 @@ function registerCommands(bot) {
   // /reset — Reset screen time timer
   bot.command('reset', async (ctx) => {
     try {
-      // The app polls for this; we set a flag
+      // Set a reset flag that the app will pick up on next poll
+      await supabase
+        .from('settings')
+        .upsert({ key: 'reset_timer', value: Date.now(), updated_at: new Date().toISOString() });
+
       await ctx.reply('✅ Screen time timer reset! Dimming and grayscale will restart from zero.');
     } catch (error) {
       await ctx.reply('❌ Error resetting timer');

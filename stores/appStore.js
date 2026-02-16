@@ -8,6 +8,7 @@ export const useAppStore = create((set, get) => ({
   settings: null,
   settingsLoaded: false,
   isPaused: false,
+  lastResetTimestamp: null,
 
   // Fetch settings from server
   fetchSettings: async () => {
@@ -26,14 +27,25 @@ export const useAppStore = create((set, get) => ({
   pollRemote: async () => {
     try {
       const { data } = await api.get('/remote/status');
-      const { now_playing, current_mood } = data;
+      const { now_playing, current_mood, reset_timer } = data;
 
       set({ mood: current_mood || 'normal' });
+
+      // Handle remote timer reset from parent /reset command
+      const prevReset = get().lastResetTimestamp;
+      if (reset_timer && reset_timer !== prevReset) {
+        set({ lastResetTimestamp: reset_timer });
+        // Import timerStore and call resetTimer
+        const { useTimerStore } = require('./timerStore');
+        useTimerStore.getState().resetTimer();
+      }
 
       // If now_playing changed, navigate to that video
       const prev = get().nowPlaying;
       if (now_playing && now_playing !== prev) {
         set({ nowPlaying: now_playing });
+        // Clear server-side so it doesn't re-trigger on next poll
+        api.post('/remote/clear-now-playing').catch(() => {});
       } else if (!now_playing && prev) {
         set({ nowPlaying: null });
       }

@@ -131,19 +131,28 @@ describe('Settings API', () => {
 });
 
 describe('Remote API', () => {
-  test('GET /remote/status returns mood and now_playing', async () => {
+  test('GET /remote/status returns mood, now_playing, and reset_timer', async () => {
     const res = await request(app).get('/remote/status');
     expect(res.status).toBe(200);
     expect(res.body).toHaveProperty('now_playing');
     expect(res.body).toHaveProperty('current_mood');
+    expect(res.body).toHaveProperty('reset_timer');
+  });
+
+  test('POST /remote/clear-now-playing clears now_playing', async () => {
+    const res = await request(app).post('/remote/clear-now-playing');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ cleared: true });
   });
 });
 
 describe('Health API', () => {
-  test('GET /health returns status ok', async () => {
+  test('GET /health returns status ok with video counts', async () => {
     const res = await request(app).get('/health');
     expect(res.status).toBe(200);
     expect(res.body).toHaveProperty('status', 'ok');
     expect(res.body).toHaveProperty('uptime');
+    expect(res.body).toHaveProperty('videos_approved');
+    expect(res.body).toHaveProperty('videos_pending');
   });
 });

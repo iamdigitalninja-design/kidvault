@@ -6,15 +6,16 @@ const { calculateWeight, weightedShuffle, getRecentCategories, getTodayWatchCoun
 // GET /feed — returns approved videos with weighted shuffle
 router.get('/', async (req, res) => {
   try {
-    const { limit = 20, offset = 0, mood = 'normal' } = req.query;
+    const { limit = 20, offset = 0, mood = 'normal', type = 'regular' } = req.query;
     const parsedLimit = Math.min(Number(limit), 50);
 
-    // Fetch all approved, non-short videos
+    // Fetch approved videos — shorts or regular based on type param
+    const isShort = type === 'shorts';
     const { data: videos, error } = await supabase
       .from('videos')
       .select('youtube_id, title, channel_name, thumbnail_url, custom_thumb, custom_title, duration, view_count, category, is_short, is_featured, is_educational, is_reward, watch_count')
       .eq('status', 'approved')
-      .eq('is_short', false);
+      .eq('is_short', isShort);
 
     if (error) throw error;
     if (!videos || videos.length === 0) {

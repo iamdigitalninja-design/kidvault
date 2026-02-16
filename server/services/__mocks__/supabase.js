@@ -121,6 +121,7 @@ const MOCK_SETTINGS = {
   current_mood: 'normal',
   now_playing: null,
   repeat_limit: 3,
+  reset_timer: null,
 };
 
 const MOCK_WATCH_HISTORY = [];

@@ -1,16 +1,17 @@
 import { create } from 'zustand';
 import api from '../services/api';
 import { cache } from '../services/cache';
+import { useAppStore } from './appStore';
 
 export const useFeedStore = create((set, get) => ({
   videos: [],
   loading: false,
   refreshing: false,
-  mood: 'normal',
   error: null,
 
   fetchFeed: async () => {
-    const { mood } = get();
+    // Always use mood from appStore (synced via Telegram /calm /learn /fun)
+    const mood = useAppStore.getState().mood || 'normal';
     set({ loading: true, error: null });
 
     try {
@@ -41,11 +42,10 @@ export const useFeedStore = create((set, get) => ({
     set({ refreshing: false });
   },
 
-  setMood: (mood) => set({ mood }),
-
   loadMore: async () => {
-    const { videos, mood, loading } = get();
+    const { videos, loading } = get();
     if (loading) return;
+    const mood = useAppStore.getState().mood || 'normal';
 
     try {
       const { data } = await api.get('/feed', {
